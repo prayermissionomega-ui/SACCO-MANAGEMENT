@@ -86,13 +86,18 @@ export const DEFAULT_ROLE_MATRICES: RolePermissionMatrix[] = [
   },
 ];
 
-export const SUPER_ADMIN_EMAIL = 'prayermissionomega@gmail.com';
+export const SUPER_ADMIN_EMAIL = (
+  import.meta.env.VITE_SUPER_ADMIN_EMAIL || ''
+)
+  .trim()
+  .toLowerCase();
 
 export function isSuperAdminUser(user: UserProfile | null): boolean {
   if (!user) return false;
   return (
     user.role === 'super_admin' ||
-    (user.email || '').trim().toLowerCase() === SUPER_ADMIN_EMAIL
+    (Boolean(SUPER_ADMIN_EMAIL) &&
+      (user.email || '').trim().toLowerCase() === SUPER_ADMIN_EMAIL)
   );
 }
 

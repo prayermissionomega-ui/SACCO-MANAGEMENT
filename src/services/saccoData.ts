@@ -31,7 +31,7 @@ import type {
   UserProfile,
   WeeklySession,
 } from '../types/sacco.ts';
-import { DEFAULT_ROLE_MATRICES } from '../utils/rbac.ts';
+import { DEFAULT_ROLE_MATRICES, isSuperAdminUser, SUPER_ADMIN_EMAIL } from '../utils/rbac.ts';
 import { makeSafeId } from '../utils/ugx.ts';
 
 export const DEFAULT_SETTINGS: SystemSettings = {
@@ -107,7 +107,8 @@ export async function ensureUserProfile(
   displayName: string
 ): Promise<UserProfile> {
   const path = `users/${uid}`;
-  const isBootstrapAdmin = email.trim().toLowerCase() === 'prayermissionomega@gmail.com';
+  const isBootstrapAdmin =
+    Boolean(SUPER_ADMIN_EMAIL) && email.trim().toLowerCase() === SUPER_ADMIN_EMAIL;
   try {
     const snap = await getDoc(doc(db, 'users', uid));
     if (snap.exists()) {
@@ -210,7 +211,7 @@ export async function fetchAllSaccoData(user: UserProfile): Promise<{
     handleFirestoreError(err, OperationType.GET, 'settings/sacco_config');
   }
 
-  const isSuper = user.role === 'super_admin' || user.email.trim().toLowerCase() === 'prayermissionomega@gmail.com';
+  const isSuper = isSuperAdminUser(user);
   const canViewUsers = isSuper || user.role === 'admin' || user.role === 'auditor';
   const canViewAudit = canViewUsers;
   const canViewCredits = canViewUsers;

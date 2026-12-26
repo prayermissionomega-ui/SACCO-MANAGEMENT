@@ -2,7 +2,7 @@
 
 ## 1. Data Invariants
 1. No unauthenticated user may read or write any SACCO collection.
-2. Users must have `email_verified == true` and an active staff profile (`isActive == true`) in `/users/{uid}` (except initial self-bootstrap where only `prayermissionomega@gmail.com` may initialize as `super_admin`, and any other newly signed-in user defaults to `viewer`).
+2. Users must have `email_verified == true` and an active staff profile (`isActive == true`) in `/users/{uid}` (except initial self-bootstrap where only `<SUPER_ADMIN_EMAIL>` may initialize as `super_admin`, and any other newly signed-in user defaults to `viewer`).
 3. Self-assigned privilege escalation is blocked: non-admin users cannot modify `role` or `isActive` on `/users/{uid}`.
 4. PII Isolation: `/users/{uid}` reads are restricted to the document owner or `super_admin` / `admin` / `auditor`.
 5. Finalized weekly sessions (`status == 'finalized'`) can only be finalized by `chairperson` or `admin`, and once finalized cannot be mutated except via a `reopened` transition by `admin` or `super_admin` with a mandatory non-empty `reopenReason`.

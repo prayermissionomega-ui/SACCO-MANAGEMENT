@@ -28,10 +28,15 @@ const requireAuth = async (
     return;
   }
   try {
-    req.user = await adminAuth.verifyIdToken(token);
+    const decoded = await adminAuth.verifyIdToken(token);
+    if (decoded.email_verified !== true) {
+      res.status(403).json({ error: 'Forbidden: Verified email required' });
+      return;
+    }
+    req.user = decoded;
     next();
   } catch (err) {
-    console.error('Token verification failed:', err);
+    console.error('Token verification failed:', err instanceof Error ? err.message : 'Invalid token');
     res.status(401).json({ error: 'Unauthorized: Invalid token' });
   }
 };

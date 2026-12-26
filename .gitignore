@@ -6,3 +6,10 @@ coverage/
 *.log
 .env*
 !.env.example
+serviceAccount*.json
+*-firebase-adminsdk-*.json
+*.pem
+*.key
+dev-dist/
+DRAFT_firestore.rules
+
