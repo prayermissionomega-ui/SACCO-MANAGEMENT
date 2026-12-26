@@ -1,0 +1,6 @@
+{
+  "name": "SACCO Ledger Pro",
+  "description": "Group-based SACCO savings management system in UGX with offline sync, automated Excel reporting, and single-segment SMS notifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

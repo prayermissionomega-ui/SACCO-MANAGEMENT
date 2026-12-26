@@ -1,0 +1,317 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated SACCO staff user profile and assigned RBAC role",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "recorder", "chairperson", "viewer", "auditor"] },
+        "assignedGroupId": { "type": "string", "maxLength": 128 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "fullName", "role", "isActive", "createdAt", "updatedAt"]
+    },
+    "RolePermissionMatrix": {
+      "title": "RolePermissionMatrix",
+      "description": "Configurable permissions per SACCO role",
+      "type": "object",
+      "properties": {
+        "roleCode": { "type": "string", "enum": ["super_admin", "admin", "recorder", "chairperson", "viewer", "auditor"] },
+        "roleName": { "type": "string", "maxLength": 64 },
+        "permissions": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["roleCode", "roleName", "permissions", "updatedAt"]
+    },
+    "SystemSettings": {
+      "title": "SystemSettings",
+      "description": "SACCO configuration, SMS templates, gateway adapter settings, and thresholds",
+      "type": "object",
+      "properties": {
+        "saccoName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "currency": { "type": "string", "enum": ["UGX"] },
+        "activeYear": { "type": "integer" },
+        "smsGateway": { "type": "string", "enum": ["bulksms_uganda", "manual"] },
+        "smsSenderId": { "type": "string", "maxLength": 32 },
+        "lowCreditThresholds": { "type": "array" },
+        "smsContentOptions": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["saccoName", "currency", "activeYear", "smsGateway", "updatedAt"]
+    },
+    "SavingsGroup": {
+      "title": "SavingsGroup",
+      "description": "Registered SACCO savings group with Chairperson and Nabakyala leadership",
+      "type": "object",
+      "properties": {
+        "groupCode": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "chairpersonName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "chairpersonPhone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "nabakyalaName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "nabakyalaPhone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "registrationDate": { "type": "string", "maxLength": 32 },
+        "isActive": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupCode", "name", "chairpersonName", "chairpersonPhone", "nabakyalaName", "nabakyalaPhone", "registrationDate", "isActive", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Member": {
+      "title": "Member",
+      "description": "SACCO member with permanent unique ID and soft-delete status",
+      "type": "object",
+      "properties": {
+        "memberCode": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "currentGroupId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "registrationDate": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["active", "inactive", "soft_deleted"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberCode", "fullName", "phone", "currentGroupId", "registrationDate", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "MemberTransfer": {
+      "title": "MemberTransfer",
+      "description": "Immutable record of member transfer between groups",
+      "type": "object",
+      "properties": {
+        "memberId": { "type": "string", "maxLength": 128 },
+        "memberCode": { "type": "string", "maxLength": 32 },
+        "memberNameSnapshot": { "type": "string", "maxLength": 120 },
+        "fromGroupId": { "type": "string", "maxLength": 128 },
+        "fromGroupName": { "type": "string", "maxLength": 120 },
+        "toGroupId": { "type": "string", "maxLength": 128 },
+        "toGroupName": { "type": "string", "maxLength": 120 },
+        "reason": { "type": "string", "maxLength": 300 },
+        "transferredBy": { "type": "string", "maxLength": 128 },
+        "transferredAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberId", "fromGroupId", "toGroupId", "transferredBy", "transferredAt"]
+    },
+    "SavingsCategory": {
+      "title": "SavingsCategory",
+      "description": "Dynamic SACCO-wide or group-specific savings category",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 400 },
+        "scope": { "type": "string", "enum": ["sacco_wide", "group_specific"] },
+        "groupId": { "type": "string", "maxLength": 128 },
+        "contributionRule": { "type": "string", "enum": ["fixed", "flexible"] },
+        "fixedAmountUgx": { "type": "number" },
+        "targetAmountUgx": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "scope", "contributionRule", "isActive", "createdBy", "createdAt", "updatedAt"]
+    },
+    "WeeklySession": {
+      "title": "WeeklySession",
+      "description": "Weekly savings recording session for one group, year, and week 1..52",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string", "maxLength": 128 },
+        "groupNameSnapshot": { "type": "string", "maxLength": 120 },
+        "year": { "type": "integer" },
+        "weekNumber": { "type": "integer" },
+        "recordingDate": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["draft", "review", "finalized", "reopened"] },
+        "recordedBy": { "type": "string", "maxLength": 128 },
+        "version": { "type": "integer" },
+        "totalCollectedUgx": { "type": "number" },
+        "paidCount": { "type": "integer" },
+        "unpaidCount": { "type": "integer" },
+        "eligibleCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "groupNameSnapshot", "year", "weekNumber", "recordingDate", "status", "recordedBy", "version", "createdAt", "updatedAt"]
+    },
+    "SavingsTransaction": {
+      "title": "SavingsTransaction",
+      "description": "Individual member savings transaction preserving historical group and member snapshots",
+      "type": "object",
+      "properties": {
+        "clientTxUuid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "memberId": { "type": "string", "maxLength": 128 },
+        "memberCodeSnapshot": { "type": "string", "maxLength": 32 },
+        "memberNameSnapshot": { "type": "string", "maxLength": 120 },
+        "groupIdAtTx": { "type": "string", "maxLength": 128 },
+        "groupNameSnapshot": { "type": "string", "maxLength": 120 },
+        "year": { "type": "integer" },
+        "weekNumber": { "type": "integer" },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "categoryNameSnapshot": { "type": "string", "maxLength": 100 },
+        "amountUgx": { "type": "number" },
+        "entryType": { "type": "string", "enum": ["contribution", "correction"] },
+        "recordedBy": { "type": "string", "maxLength": 128 },
+        "recordedAtClient": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientTxUuid", "sessionId", "memberId", "groupIdAtTx", "year", "weekNumber", "categoryId", "amountUgx", "entryType", "recordedBy", "createdAt"]
+    },
+    "SmsBatch": {
+      "title": "SmsBatch",
+      "description": "Group weekly SMS batch requiring explicit Admin/SuperAdmin approval before sending",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "groupId": { "type": "string", "maxLength": 128 },
+        "year": { "type": "integer" },
+        "weekNumber": { "type": "integer" },
+        "status": { "type": "string", "enum": ["prepared", "approved", "sending", "completed", "blocked"] },
+        "totalMessages": { "type": "integer" },
+        "estimatedCredits": { "type": "integer" },
+        "reservedCredits": { "type": "integer" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "groupId", "year", "weekNumber", "status", "totalMessages", "estimatedCredits", "createdBy", "createdAt", "updatedAt"]
+    },
+    "SmsMessage": {
+      "title": "SmsMessage",
+      "description": "Single-segment SMS notification record with idempotency key and delivery tracking",
+      "type": "object",
+      "properties": {
+        "batchId": { "type": "string", "maxLength": 128 },
+        "memberId": { "type": "string", "maxLength": 128 },
+        "recipientPhone": { "type": "string", "maxLength": 32 },
+        "finalMessage": { "type": "string", "maxLength": 160 },
+        "encoding": { "type": "string", "enum": ["GSM-7", "Unicode"] },
+        "charCount": { "type": "integer" },
+        "segmentCount": { "type": "integer" },
+        "idempotencyKey": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["pending", "submitted", "accepted", "delivered", "failed", "unknown", "blocked"] },
+        "retryCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["batchId", "memberId", "recipientPhone", "finalMessage", "encoding", "charCount", "segmentCount", "idempotencyKey", "status", "createdAt", "updatedAt"]
+    },
+    "SmsCreditPurchase": {
+      "title": "SmsCreditPurchase",
+      "description": "SMS credit purchase or top-up ledger record",
+      "type": "object",
+      "properties": {
+        "providerName": { "type": "string", "maxLength": 64 },
+        "creditsPurchased": { "type": "number" },
+        "amountPaidUgx": { "type": "number" },
+        "providerTxRef": { "type": "string", "maxLength": 128 },
+        "purchasedAt": { "type": "string", "maxLength": 64 },
+        "recordedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["providerName", "creditsPurchased", "amountPaidUgx", "recordedBy", "createdAt"]
+    },
+    "SmsBalanceReconciliation": {
+      "title": "SmsBalanceReconciliation",
+      "description": "SMS balance verification and reconciliation snapshot",
+      "type": "object",
+      "properties": {
+        "providerName": { "type": "string", "maxLength": 64 },
+        "providerReportedBalance": { "type": "number" },
+        "internalEstimatedBalance": { "type": "number" },
+        "source": { "type": "string", "enum": ["api_live", "manual"] },
+        "verifiedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["providerName", "internalEstimatedBalance", "source", "verifiedBy", "createdAt"]
+    },
+    "ReportRecord": {
+      "title": "ReportRecord",
+      "description": "Archived weekly or annual Excel report metadata",
+      "type": "object",
+      "properties": {
+        "reportType": { "type": "string", "enum": ["weekly_group", "annual_member", "annual_group", "annual_sacco"] },
+        "fileName": { "type": "string", "maxLength": 160 },
+        "groupId": { "type": "string", "maxLength": 128 },
+        "memberId": { "type": "string", "maxLength": 128 },
+        "year": { "type": "integer" },
+        "weekNumber": { "type": "integer" },
+        "totalUgx": { "type": "number" },
+        "generatedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportType", "fileName", "year", "totalUgx", "generatedBy", "createdAt"]
+    },
+    "SyncConflict": {
+      "title": "SyncConflict",
+      "description": "Offline weekly recording conflict flagged for manual side-by-side review",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "maxLength": 128 },
+        "groupId": { "type": "string", "maxLength": 128 },
+        "year": { "type": "integer" },
+        "weekNumber": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending_review", "resolved_keep_server", "resolved_apply_offline", "resolved_merged"] },
+        "submittedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "groupId", "year", "weekNumber", "status", "submittedBy", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable financial and administrative audit trail record",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "maxLength": 120 },
+        "entityType": { "type": "string", "maxLength": 64 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action", "entityType", "entityId", "createdAt"]
+    },
+    "BackupRecord": {
+      "title": "BackupRecord",
+      "description": "Database backup snapshot metadata",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string", "maxLength": 120 },
+        "recordCount": { "type": "integer" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["label", "recordCount", "createdBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Staff user profile and RBAC role" },
+    "/rolePermissions/{roleCode}": { "schema": { "$ref": "#/entities/RolePermissionMatrix" }, "description": "Role permission configuration" },
+    "/settings/{settingId}": { "schema": { "$ref": "#/entities/SystemSettings" }, "description": "SACCO system settings" },
+    "/groups/{groupId}": { "schema": { "$ref": "#/entities/SavingsGroup" }, "description": "Registered SACCO savings groups" },
+    "/members/{memberId}": { "schema": { "$ref": "#/entities/Member" }, "description": "SACCO members" },
+    "/memberTransfers/{transferId}": { "schema": { "$ref": "#/entities/MemberTransfer" }, "description": "Member group transfer log" },
+    "/savingsCategories/{categoryId}": { "schema": { "$ref": "#/entities/SavingsCategory" }, "description": "Configurable savings categories" },
+    "/weeklySessions/{sessionId}": { "schema": { "$ref": "#/entities/WeeklySession" }, "description": "Weekly savings recording sessions" },
+    "/savingsTransactions/{txId}": { "schema": { "$ref": "#/entities/SavingsTransaction" }, "description": "Immutable savings transaction ledger" },
+    "/smsBatches/{batchId}": { "schema": { "$ref": "#/entities/SmsBatch" }, "description": "Weekly SMS notification batches" },
+    "/smsMessages/{messageId}": { "schema": { "$ref": "#/entities/SmsMessage" }, "description": "Individual SMS message logs" },
+    "/smsCreditPurchases/{purchaseId}": { "schema": { "$ref": "#/entities/SmsCreditPurchase" }, "description": "SMS credit top-ups" },
+    "/smsBalanceReconciliations/{recId}": { "schema": { "$ref": "#/entities/SmsBalanceReconciliation" }, "description": "SMS balance reconciliation snapshots" },
+    "/reportRecords/{reportId}": { "schema": { "$ref": "#/entities/ReportRecord" }, "description": "Generated Excel report archive metadata" },
+    "/syncConflicts/{conflictId}": { "schema": { "$ref": "#/entities/SyncConflict" }, "description": "Offline sync conflict review records" },
+    "/auditLogs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable audit trail" },
+    "/backups/{backupId}": { "schema": { "$ref": "#/entities/BackupRecord" }, "description": "Backup snapshots" }
+  }
+}
