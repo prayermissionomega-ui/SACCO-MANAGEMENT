@@ -13,6 +13,8 @@ export const PWAInstallButton: React.FC = () => {
       <button
         type="button"
         onClick={install}
+        aria-label="Install SACCO Ledger Pro"
+        title="Install SACCO Ledger Pro"
         className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-emerald-700 text-white rounded-xl hover:bg-emerald-800 transition-colors whitespace-nowrap shrink-0 min-h-[36px]"
       >
         <Download className="w-3.5 h-3.5" />
@@ -27,6 +29,8 @@ export const PWAInstallButton: React.FC = () => {
       <button
         type="button"
         onClick={() => setShowGuide(true)}
+        aria-label="View app installation instructions"
+        title="Install SACCO Ledger Pro"
         className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-emerald-200 text-emerald-800 bg-emerald-50/70 rounded-xl hover:bg-emerald-100 transition-colors whitespace-nowrap shrink-0 min-h-[36px]"
       >
         <Smartphone className="w-3.5 h-3.5" />
