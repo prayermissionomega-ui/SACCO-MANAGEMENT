@@ -516,6 +516,13 @@ async function startServer() {
         res.status(404).json({ error: 'API endpoint not found' });
         return;
       }
+      if (
+        req.path.startsWith('/assets/') ||
+        /\.(?:js|mjs|css|map|png|jpg|jpeg|svg|ico|webp|woff2?|ttf|json|webmanifest)$/i.test(req.path)
+      ) {
+        res.status(404).type('text/plain').send('Not found');
+        return;
+      }
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.sendFile(path.join(distDir, 'index.html'));
     });

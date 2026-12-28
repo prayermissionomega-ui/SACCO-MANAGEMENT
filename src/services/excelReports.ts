@@ -1,4 +1,9 @@
-import ExcelJS from 'exceljs';
+import type ExcelJS from 'exceljs';
+
+async function loadExcelJS(): Promise<typeof ExcelJS> {
+  const mod = await import('exceljs');
+  return (mod.default ?? mod) as typeof ExcelJS;
+}
 import type {
   Member,
   SavingsCategory,
@@ -41,7 +46,8 @@ export async function generateWeeklyExcelReport(params: {
   transactions: SavingsTransaction[];
 }): Promise<{ fileName: string; totalUgx: number; paidCount: number; unpaidCount: number }> {
   const { saccoName, group, session, members, categories, transactions } = params;
-  const workbook = new ExcelJS.Workbook();
+  const Excel = await loadExcelJS();
+  const workbook = new Excel.Workbook();
   workbook.creator = saccoName;
   workbook.created = new Date();
 
@@ -208,7 +214,8 @@ export async function generateAnnualMemberStatementExcel(params: {
   transactions: SavingsTransaction[];
 }): Promise<{ fileName: string; totalUgx: number }> {
   const { saccoName, member, group, year, categories, sessions, transactions } = params;
-  const workbook = new ExcelJS.Workbook();
+  const Excel = await loadExcelJS();
+  const workbook = new Excel.Workbook();
   workbook.creator = saccoName;
 
   const yearTxs = transactions.filter((t) => t.memberId === member.id && t.year === year);
@@ -372,7 +379,8 @@ export async function generateAnnualGroupExcelReport(params: {
   transactions: SavingsTransaction[];
 }): Promise<{ fileName: string; totalUgx: number }> {
   const { saccoName, group, year, members, categories, sessions, transactions } = params;
-  const workbook = new ExcelJS.Workbook();
+  const Excel = await loadExcelJS();
+  const workbook = new Excel.Workbook();
   const groupTxs = transactions.filter((t) => t.groupIdAtTx === group.id && t.year === year);
   const groupSessions = sessions
     .filter((s) => s.groupId === group.id && s.year === year)
@@ -476,7 +484,8 @@ export async function generateOverallSaccoExcelReport(params: {
   transactions: SavingsTransaction[];
 }): Promise<{ fileName: string; totalUgx: number }> {
   const { saccoName, year, groups, members, categories, sessions, transactions } = params;
-  const workbook = new ExcelJS.Workbook();
+  const Excel = await loadExcelJS();
+  const workbook = new Excel.Workbook();
   const yearTxs = transactions.filter((t) => t.year === year);
   const grandTotal = sumUgx(yearTxs.map((t) => t.amountUgx));
   const activeMembers = members.filter((m) => m.status === 'active').length;
