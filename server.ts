@@ -496,6 +496,10 @@ async function startServer() {
     }
   });
 
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found' });
+  });
+
   const distDir = path.resolve(__dirname, 'dist');
   const mountDistServer = () => {
     app.use(
