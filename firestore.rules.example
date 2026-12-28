@@ -28,7 +28,7 @@ service cloud.firestore {
     }
 
     function isBootstrappedSuperAdmin() {
-      return isSignedIn() && request.auth.token.email == 'prayermissionomega@gmail.com';
+      return isSignedIn() && request.auth.token.email == '<SUPER_ADMIN_EMAIL>';
     }
 
     function userDocExists() {

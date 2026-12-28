@@ -12,4 +12,6 @@ serviceAccount*.json
 *.key
 dev-dist/
 DRAFT_firestore.rules
+firestore.rules
+!firestore.rules.example
 
