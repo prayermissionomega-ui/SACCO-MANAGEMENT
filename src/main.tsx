@@ -81,6 +81,12 @@ window.addEventListener('vite:preloadError', (event) => {
   );
 });
 
+declare global {
+  interface Window {
+    __SACCO_BOOT_OK__?: boolean;
+  }
+}
+
 async function boot() {
   const rootEl = document.getElementById('root');
   if (!rootEl) return;
@@ -96,6 +102,7 @@ async function boot() {
     }
     createRoot(rootEl).render(<App />);
     appMounted = true;
+    window.__SACCO_BOOT_OK__ = true;
   } catch (err) {
     showBootFallback(
       'Unable to Start SACCO Ledger Pro',
