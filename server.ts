@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express, { type Request, type Response, type NextFunction } from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import type { DecodedIdToken } from 'firebase-admin/auth';
@@ -495,23 +496,44 @@ async function startServer() {
     }
   });
 
-  if (process.env.NODE_ENV === 'production') {
-    const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
+  const distDir = path.resolve(__dirname, 'dist');
+  const mountDistServer = () => {
+    app.use(
+      express.static(distDir, {
+        setHeaders: (res, filePath) => {
+          if (filePath.endsWith('index.html') || filePath.endsWith('sw.js') || filePath.endsWith('registerSW.js')) {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+          }
+        },
+      })
+    );
     app.get('*', (req, res) => {
       if (req.path.startsWith('/api/')) {
         res.status(404).json({ error: 'API endpoint not found' });
         return;
       }
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.sendFile(path.join(distDir, 'index.html'));
     });
+  };
+
+  if (process.env.NODE_ENV === 'production') {
+    mountDistServer();
   } else {
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
+    try {
+      const { createServer: createViteServer } = await import('vite');
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      });
+      app.use(vite.middlewares);
+    } catch {
+      if (fs.existsSync(path.join(distDir, 'index.html'))) {
+        mountDistServer();
+      } else {
+        throw new Error('Vite is unavailable and dist/index.html has not been built. Run npm run build first.');
+      }
+    }
   }
 
   const port = Number(process.env.PORT) || 3000;
