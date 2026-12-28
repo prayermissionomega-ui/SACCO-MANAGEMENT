@@ -286,28 +286,58 @@ function SaccoWorkspace() {
   }, [currentUser, loadWorkspaceData]);
 
   useEffect(() => {
-    testConnection();
+    let active = true;
+    void testConnection();
+    const safetyTimer = window.setTimeout(() => {
+      if (active) {
+        setAuthReady(true);
+      }
+    }, 8000);
+
+    const withTimeout = <T,>(promise: Promise<T>, ms: number, label: string): Promise<T> =>
+      new Promise<T>((resolve, reject) => {
+        const t = window.setTimeout(() => reject(new Error(label)), ms);
+        promise.then(
+          (val) => {
+            window.clearTimeout(t);
+            resolve(val);
+          },
+          (err) => {
+            window.clearTimeout(t);
+            reject(err);
+          }
+        );
+      });
+
     const unsub = onAuthStateChanged(auth, async (fbUser) => {
+      window.clearTimeout(safetyTimer);
+      if (!active) return;
       if (!fbUser) {
         setCurrentUser(null);
         setAuthReady(true);
         return;
       }
       try {
-        const profile = await ensureUserProfile(
-          fbUser.uid,
-          fbUser.email || '',
-          fbUser.displayName || ''
+        const profile = await withTimeout(
+          ensureUserProfile(fbUser.uid, fbUser.email || '', fbUser.displayName || ''),
+          10000,
+          'Timed out connecting to your account database. Please check your connection or Firestore rules.'
         );
+        if (!active) return;
         setCurrentUser(profile);
-        await loadWorkspaceData(profile);
+        setAuthReady(true);
+        void loadWorkspaceData(profile);
       } catch (err) {
+        if (!active) return;
         setAuthError(err instanceof Error ? err.message : 'Unable to load user profile');
-      } finally {
         setAuthReady(true);
       }
     });
-    return unsub;
+    return () => {
+      active = false;
+      window.clearTimeout(safetyTimer);
+      unsub();
+    };
   }, [loadWorkspaceData]);
 
   useEffect(() => {
@@ -738,8 +768,10 @@ function SaccoWorkspace() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="text-sm text-slate-600">Loading SACCO Ledger Pro...</div>
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+        <div className="text-sm text-slate-600 text-center space-y-2">
+          <div>Checking sign-in status...</div>
+        </div>
       </div>
     );
   }

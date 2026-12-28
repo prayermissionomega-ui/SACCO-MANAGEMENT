@@ -50,13 +50,21 @@ function getOfflineDb() {
 }
 
 export async function saveLocalSnapshot(snapshot: SaccoLocalSnapshot): Promise<void> {
-  const db = await getOfflineDb();
-  await db.put('snapshots', snapshot);
+  try {
+    const db = await getOfflineDb();
+    await db.put('snapshots', snapshot);
+  } catch {
+    // Ignore IndexedDB errors when storage is restricted
+  }
 }
 
 export async function loadLocalSnapshot(uid: string): Promise<SaccoLocalSnapshot | undefined> {
-  const db = await getOfflineDb();
-  return db.get('snapshots', uid);
+  try {
+    const db = await getOfflineDb();
+    return await db.get('snapshots', uid);
+  } catch {
+    return undefined;
+  }
 }
 
 export async function enqueueOfflineSession(
@@ -68,23 +76,35 @@ export async function enqueueOfflineSession(
 }
 
 export async function getQueuedSessions(ownerUid: string): Promise<OfflineQueuedSession[]> {
-  const db = await getOfflineDb();
-  const all = await db.getAll('syncQueue');
-  return all.filter((item) => item.ownerUid === ownerUid);
+  try {
+    const db = await getOfflineDb();
+    const all = await db.getAll('syncQueue');
+    return all.filter((item) => item.ownerUid === ownerUid);
+  } catch {
+    return [];
+  }
 }
 
 export async function removeQueuedSession(localId: string): Promise<void> {
-  const db = await getOfflineDb();
-  await db.delete('syncQueue', localId);
+  try {
+    const db = await getOfflineDb();
+    await db.delete('syncQueue', localId);
+  } catch {
+    // Ignore cleanup errors
+  }
 }
 
 export async function clearOfflineStorageForUser(uid: string): Promise<void> {
-  const db = await getOfflineDb();
-  await db.delete('snapshots', uid);
-  const all = await db.getAll('syncQueue');
-  for (const item of all) {
-    if (item.ownerUid === uid) {
-      await db.delete('syncQueue', item.localId);
+  try {
+    const db = await getOfflineDb();
+    await db.delete('snapshots', uid);
+    const all = await db.getAll('syncQueue');
+    for (const item of all) {
+      if (item.ownerUid === uid) {
+        await db.delete('syncQueue', item.localId);
+      }
     }
+  } catch {
+    // Ignore cleanup errors
   }
 }
