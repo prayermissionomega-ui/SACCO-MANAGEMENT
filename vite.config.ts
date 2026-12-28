@@ -10,6 +10,7 @@ const configDir = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(() => {
   return {
+    base: '/SACCO-MANAGEMENT/',
     plugins: [
       react(),
       tailwindcss(),
@@ -17,30 +18,30 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         includeAssets: [],
         manifest: {
-          id: '/',
+          id: '/SACCO-MANAGEMENT/',
           name: 'SACCO Ledger Pro',
           short_name: 'SACCOLedger',
           description: 'Group-based SACCO savings management system in UGX with offline sync, Excel reports, and single-segment SMS.',
           theme_color: '#064E3B',
           background_color: '#F3F7F5',
           display: 'standalone',
-          start_url: '/',
-          scope: '/',
+          start_url: '/SACCO-MANAGEMENT/',
+          scope: '/SACCO-MANAGEMENT/',
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: './pwa-192x192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: './pwa-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: './pwa-maskable-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
